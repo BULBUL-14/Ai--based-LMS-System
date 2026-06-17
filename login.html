@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BIST College — Login</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0d3b6e 0%, #1565c0 50%, #0d47a1 100%);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .login-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #fff;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.3);
+    max-width: 900px;
+    width: 100%;
+    min-height: 560px;
+  }
+  /* LEFT PANEL */
+  .left-panel {
+    background: linear-gradient(135deg, #0d3b6e, #1e88e5);
+    padding: 50px 40px;
+    display: flex; flex-direction: column; justify-content: center; color: #fff;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 40px; }
+  .brand-icon {
+    width: 48px; height: 48px; background: rgba(255,255,255,0.2);
+    border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 800;
+  }
+  .brand-name { font-size: 22px; font-weight: 700; }
+  .brand-sub { font-size: 12px; opacity: 0.7; margin-top: 2px; }
+  .left-title { font-size: 30px; font-weight: 700; line-height: 1.3; margin-bottom: 16px; }
+  .left-sub { font-size: 14px; opacity: 0.8; line-height: 1.6; margin-bottom: 36px; }
+  .feature { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; font-size: 14px; opacity: 0.9; }
+  .feature-icon { width: 28px; height: 28px; background: rgba(255,255,255,0.15); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  /* RIGHT PANEL */
+  .right-panel { padding: 50px 44px; display: flex; flex-direction: column; justify-content: center; }
+  .panel-title { font-size: 24px; font-weight: 700; color: #1a1a2e; margin-bottom: 6px; }
+  .panel-sub { font-size: 13px; color: #888; margin-bottom: 30px; }
+  .tabs { display: flex; gap: 4px; background: #f0f4f8; border-radius: 10px; padding: 4px; margin-bottom: 28px; }
+  .tab-btn {
+    flex: 1; padding: 9px; font-size: 13px; font-weight: 600; border: none; cursor: pointer;
+    border-radius: 8px; background: transparent; color: #888; transition: all 0.2s;
+  }
+  .tab-btn.active { background: #fff; color: #0d3b6e; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  .form-section { display: none; }
+  .form-section.active { display: block; }
+  .form-group { margin-bottom: 16px; }
+  .form-label { font-size: 12px; color: #666; font-weight: 600; display: block; margin-bottom: 6px; }
+  .form-input {
+    width: 100%; border: 1.5px solid #e0e7ef; border-radius: 10px;
+    padding: 11px 14px; font-size: 14px; color: #1a1a2e; background: #f8fbff;
+    outline: none; transition: border 0.2s; font-family: inherit;
+  }
+  .form-input:focus { border-color: #1e88e5; background: #fff; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  select.form-input { cursor: pointer; }
+  .btn-primary {
+    width: 100%; padding: 13px; background: linear-gradient(135deg, #1e88e5, #0d47a1);
+    color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 600;
+    cursor: pointer; margin-top: 8px; transition: all 0.2s;
+  }
+  .btn-primary:hover { opacity: 0.92; transform: translateY(-1px); }
+  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+  .msg { margin-top: 14px; padding: 10px 14px; border-radius: 8px; font-size: 13px; display: none; }
+  .msg.error { background: #ffebee; color: #c62828; border-left: 3px solid #e53935; display: block; }
+  .msg.success { background: #e8f5e9; color: #2e7d32; border-left: 3px solid #43a047; display: block; }
+  .demo-box { margin-top: 20px; padding: 12px 14px; background: #f0f7ff; border-radius: 8px; font-size: 12px; color: #555; border: 1px solid #d0e8ff; }
+  .demo-box strong { color: #0d3b6e; }
+  @media (max-width: 640px) {
+    .login-wrap { grid-template-columns: 1fr; }
+    .left-panel { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="login-wrap">
+  <!-- LEFT -->
+  <div class="left-panel">
+    <div class="brand">
+      <div class="brand-icon">AI</div>
+      <div>
+        <div class="brand-name">BIST College</div>
+        <div class="brand-sub">Smart Learning Platform</div>
+      </div>
+    </div>
+    <div class="left-title">Welcome to the Future of Education 🎓</div>
+    <div class="left-sub">AI-powered learning management system for colleges and universities.</div>
+    <div class="feature"><div class="feature-icon">🤖</div> AI Study Assistant & Doubt Solver</div>
+    <div class="feature"><div class="feature-icon">⚡</div> Auto Quiz Generator powered by Claude AI</div>
+    <div class="feature"><div class="feature-icon">✅</div> Smart Attendance & Fee Management</div>
+    <div class="feature"><div class="feature-icon">📊</div> AI Performance Analytics</div>
+    <div class="feature"><div class="feature-icon">💬</div> Real-time Chat with Professors</div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right-panel">
+    <div class="panel-title">Sign in to your account</div>
+    <div class="panel-sub">Access your BIST College dashboard</div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('login')">Login</button>
+      <button class="tab-btn" onclick="switchTab('register')">Register</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div class="form-section active" id="section-login">
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" class="form-input" id="login-email" placeholder="your@email.com"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" class="form-input" id="login-password" placeholder="Enter password" onkeydown="if(event.key==='Enter') doLogin()"/>
+      </div>
+      <button class="btn-primary" id="login-btn" onclick="doLogin()">Sign In</button>
+      <div class="msg" id="login-msg"></div>
+      <div class="demo-box">
+        <strong>Demo Accounts (password: password123)</strong><br><br>
+        👨‍🎓 Student: arjun@eduai.com<br>
+        👩‍🏫 Professor: sunita@eduai.com<br>
+        🔑 Admin: admin@eduai.com
+      </div>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div class="form-section" id="section-register">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Full Name *</label>
+          <input type="text" class="form-input" id="reg-name" placeholder="Arjun Kapoor"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Role *</label>
+          <select class="form-input" id="reg-role" onchange="toggleRoleFields()">
+            <option value="student">Student</option>
+            <option value="professor">Professor</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address *</label>
+        <input type="email" class="form-input" id="reg-email" placeholder="your@email.com"/>
+      </div>
+      <div id="student-fields" style="display:grid; gap:0;">
+        <div class="form-group">
+          <label class="form-label">College *</label>
+          <select class="form-input" id="reg-college">
+            <option value="BIST College">BIST College</option>
+            <option value="TIT College">TIT College</option>
+            <option value="LNCT College">LNCT College</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Branch *</label>
+            <select class="form-input" id="reg-branch">
+              <option value="CS">Computer Science (CS)</option>
+              <option value="IT">Information Technology (IT)</option>
+              <option value="ECE">Electronics (ECE)</option>
+              <option value="ME">Mechanical (ME)</option>
+              <option value="CE">Civil (CE)</option>
+              <option value="MBA">MBA</option>
+              <option value="MCA">MCA</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Year & Sem *</label>
+            <select class="form-input" id="reg-year-sem">
+              <option value="1st Yr (Sem 1)">1st Year - Sem 1</option>
+              <option value="1st Yr (Sem 2)">1st Year - Sem 2</option>
+              <option value="2nd Yr (Sem 3)">2nd Year - Sem 3</option>
+              <option value="2nd Yr (Sem 4)">2nd Year - Sem 4</option>
+              <option value="3rd Yr (Sem 5)">3rd Year - Sem 5</option>
+              <option value="3rd Yr (Sem 6)">3rd Year - Sem 6</option>
+              <option value="4th Yr (Sem 7)">4th Year - Sem 7</option>
+              <option value="4th Yr (Sem 8)">4th Year - Sem 8</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Roll No. *</label>
+          <input type="text" class="form-input" id="reg-roll" placeholder="e.g. CS301"/>
+        </div>
+      </div>
+      <div class="form-group" id="professor-fields" style="display:none;">
+        <label class="form-label">Subject</label>
+        <input type="text" class="form-input" id="reg-subject" placeholder="Mathematics"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password *</label>
+        <input type="password" class="form-input" id="reg-password" placeholder="Min 6 characters" onkeydown="if(event.key==='Enter') doRegister()"/>
+      </div>
+      <button class="btn-primary" id="reg-btn" onclick="doRegister()">Create Account</button>
+      <div class="msg" id="reg-msg"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:5000/api';
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', (i === 0) === (tab === 'login')));
+  document.getElementById('section-login').classList.toggle('active', tab === 'login');
+  document.getElementById('section-register').classList.toggle('active', tab === 'register');
+}
+
+function toggleRoleFields() {
+  const role = document.getElementById('reg-role').value;
+  document.getElementById('student-fields').style.display = role === 'student' ? 'grid' : 'none';
+  document.getElementById('professor-fields').style.display = role === 'professor' ? 'block' : 'none';
+}
+
+function showMsg(id, type, text) {
+  const el = document.getElementById(id);
+  el.className = 'msg ' + type;
+  el.textContent = text;
+}
+
+async function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  if (!email || !password) return showMsg('login-msg', 'error', 'Please enter email and password.');
+
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true; btn.textContent = 'Signing in...';
+
+  try {
+    const res = await fetch(`${API}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (!res.ok) return showMsg('login-msg', 'error', data.error || 'Login failed.');
+
+    localStorage.setItem('eduai_token', data.token);
+    localStorage.setItem('eduai_user', JSON.stringify(data.user));
+    showMsg('login-msg', 'success', `Welcome back, ${data.user.name}! Redirecting...`);
+    setTimeout(() => window.location.href = '/', 1000);
+  } catch (e) {
+    showMsg('login-msg', 'error', 'Cannot connect to server. Make sure backend is running on port 5000.');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Sign In';
+  }
+}
+
+async function doRegister() {
+  const name     = document.getElementById('reg-name').value.trim();
+  const email    = document.getElementById('reg-email').value.trim();
+  const password = document.getElementById('reg-password').value;
+  const role     = document.getElementById('reg-role').value;
+  let class_name = null;
+  if (role === 'student') {
+    const college = document.getElementById('reg-college').value;
+    const branch = document.getElementById('reg-branch').value;
+    const yearSem = document.getElementById('reg-year-sem').value;
+    class_name = `${college} - ${branch} - ${yearSem}`;
+  }
+  const roll_no  = role === 'student' ? document.getElementById('reg-roll').value.trim() : null;
+  const subject  = role === 'professor' ? document.getElementById('reg-subject').value.trim() : null;
+
+  if (!name || !email || !password) return showMsg('reg-msg', 'error', 'Name, email and password are required.');
+  if (password.length < 6) return showMsg('reg-msg', 'error', 'Password must be at least 6 characters.');
+
+  const btn = document.getElementById('reg-btn');
+  btn.disabled = true; btn.textContent = 'Creating account...';
+
+  try {
+    const res = await fetch(`${API}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, password, role, class_name, roll_no, subject })
+    });
+    const data = await res.json();
+    if (!res.ok) return showMsg('reg-msg', 'error', data.error || 'Registration failed.');
+
+    localStorage.setItem('eduai_token', data.token);
+    localStorage.setItem('eduai_user', JSON.stringify(data.user));
+    showMsg('reg-msg', 'success', 'Account created! Redirecting to dashboard...');
+    setTimeout(() => window.location.href = '/', 1200);
+  } catch (e) {
+    showMsg('reg-msg', 'error', 'Cannot connect to server. Make sure backend is running.');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Create Account';
+  }
+}
+</script>
+</body>
+</html>

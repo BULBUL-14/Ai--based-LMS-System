@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BIST College — Smart Learning Platform</title>
+<meta name="description" content="AI-powered Learning Management System for colleges"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f4f8; color: #1a1a2e; }
+  .app { display: flex; height: 100vh; min-height: 600px; font-size: 14px; }
+
+  /* SIDEBAR */
+  .sidebar { width: 220px; min-width: 220px; background: #0d3b6e; display: flex; flex-direction: column; overflow-y: auto; }
+  .sidebar-logo { padding: 18px 16px 12px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .logo-box { display: flex; align-items: center; gap: 8px; }
+  .logo-icon { width: 32px; height: 32px; background: #1e88e5; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 14px; }
+  .logo-text { color: #fff; font-weight: 700; font-size: 16px; }
+  .logo-sub { color: rgba(255,255,255,0.45); font-size: 10px; display: block; }
+  .college-info { padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .college-avatar { width: 36px; height: 36px; border-radius: 50%; background: #1565c0; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+  .college-name { color: #fff; font-size: 13px; font-weight: 500; }
+  .college-id { color: rgba(255,255,255,0.4); font-size: 11px; }
+  .nav-section { padding: 8px 0; }
+  .nav-label { color: rgba(255,255,255,0.3); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; padding: 6px 16px 4px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 16px; color: rgba(255,255,255,0.65); cursor: pointer; font-size: 13px; border-left: 3px solid transparent; }
+  .nav-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+  .nav-item.active { background: rgba(30,136,229,0.25); color: #fff; border-left-color: #1e88e5; }
+  .nav-icon { width: 18px; text-align: center; font-size: 15px; }
+  .nav-badge { margin-left: auto; background: #1e88e5; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 10px; font-weight: 600; }
+  .nav-badge.ai-badge-nav { background: #43a047; }
+
+  /* MAIN AREA */
+  .main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+  .topbar { background: #fff; border-bottom: 1px solid #e8ecf0; padding: 0 24px; height: 56px; display: flex; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 10; }
+  .page-title { font-size: 16px; font-weight: 600; color: #1a1a2e; flex: 1; }
+  .date-pill { background: #f0f4f8; border: 1px solid #e0e7ef; padding: 6px 12px; border-radius: 20px; font-size: 12px; color: #666; }
+  .ai-btn { background: linear-gradient(135deg, #1e88e5, #0d47a1); color: #fff; border: none; border-radius: 20px; padding: 7px 14px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .content { padding: 20px 24px; flex: 1; }
+
+  /* CARDS */
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+  .stat-card { background: #fff; border: 1px solid #e8ecf0; border-radius: 12px; padding: 16px; display: flex; align-items: center; gap: 14px; }
+  .stat-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .stat-icon.blue { background: #e3f2fd; }
+  .stat-icon.green { background: #e8f5e9; }
+  .stat-icon.amber { background: #fff8e1; }
+  .stat-icon.purple { background: #f3e5f5; }
+  .stat-num { font-size: 22px; font-weight: 700; color: #1a1a2e; line-height: 1; }
+  .stat-label { font-size: 11px; color: #888; margin-top: 3px; }
+  .card { background: #fff; border: 1px solid #e8ecf0; border-radius: 12px; padding: 16px; }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .card-title { font-size: 14px; font-weight: 600; color: #1a1a2e; }
+  .card-action { font-size: 12px; color: #1e88e5; cursor: pointer; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .full-card { background: #fff; border: 1px solid #e8ecf0; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+
+  /* AI FEATURE GRID */
+  .ai-feature-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
+  .ai-card { background: #fff; border: 1px solid #e8ecf0; border-radius: 12px; padding: 14px; cursor: pointer; text-align: center; }
+  .ai-card:hover { border-color: #1e88e5; background: #f0f7ff; }
+  .ai-card-icon { font-size: 24px; margin-bottom: 6px; }
+  .ai-card-label { font-size: 12px; font-weight: 600; color: #1a1a2e; }
+  .ai-card-sub { font-size: 11px; color: #888; margin-top: 2px; }
+  .ai-pill { display: inline-block; background: #e8f5e9; color: #2e7d32; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 600; margin-bottom: 4px; }
+
+  /* SCHEDULE */
+  .schedule-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f0f4f8; }
+  .schedule-item:last-child { border-bottom: none; }
+  .time-pill { background: #e3f2fd; color: #1565c0; font-size: 11px; padding: 3px 8px; border-radius: 6px; min-width: 72px; text-align: center; font-weight: 500; }
+  .time-pill.ongoing { background: #e8f5e9; color: #2e7d32; }
+  .schedule-info { flex: 1; }
+  .schedule-name { font-size: 13px; color: #1a1a2e; font-weight: 500; }
+  .schedule-teacher { font-size: 11px; color: #888; }
+  .status-live { background: #ffebee; color: #c62828; font-size: 11px; padding: 3px 8px; border-radius: 10px; font-weight: 600; }
+  .status-up { background: #e3f2fd; color: #1565c0; font-size: 11px; padding: 3px 8px; border-radius: 10px; }
+
+  /* BARS */
+  .bar-group { margin-bottom: 10px; }
+  .bar-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+  .bar-track { height: 8px; background: #f0f4f8; border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; }
+  .bar-blue { background: #1e88e5; }
+  .bar-green { background: #43a047; }
+  .bar-amber { background: #fb8c00; }
+  .bar-red { background: #e53935; }
+
+  /* ATTENDANCE */
+  .attendance-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid #f0f4f8; font-size: 13px; }
+  .attendance-row:last-child { border-bottom: none; }
+  .avatar-circle { width: 30px; height: 30px; border-radius: 50%; background: #e3f2fd; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #1565c0; flex-shrink: 0; }
+  .att-name { flex: 1; color: #1a1a2e; }
+  .att-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-p { background: #43a047; }
+  .dot-a { background: #e53935; }
+  .dot-l { background: #fb8c00; }
+  .att-pct { font-size: 12px; color: #888; min-width: 32px; text-align: right; }
+
+  /* ANNOUNCEMENTS */
+  .ann-item { padding: 10px 12px; background: #f8fbff; border-radius: 8px; margin-bottom: 8px; border-left: 3px solid #1e88e5; }
+  .ann-title { font-size: 13px; font-weight: 600; color: #1a1a2e; }
+  .ann-body { font-size: 12px; color: #666; margin-top: 2px; }
+
+  /* FEE */
+  .fee-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f0f4f8; font-size: 13px; }
+  .fee-row:last-child { border-bottom: none; }
+  .fee-paid { color: #43a047; font-weight: 600; }
+  .fee-due { color: #e53935; font-weight: 600; }
+  .fee-pending { color: #fb8c00; font-weight: 600; }
+
+  /* CHAT */
+  .chat-box { display: flex; flex-direction: column; gap: 10px; min-height: 220px; max-height: 280px; overflow-y: auto; margin-bottom: 8px; }
+  .chat-msg { display: flex; gap: 8px; align-items: flex-start; }
+  .chat-msg.ai-msg { flex-direction: row-reverse; }
+  .chat-bubble { padding: 9px 13px; border-radius: 12px; font-size: 13px; max-width: 85%; line-height: 1.5; }
+  .chat-bubble.user { background: #1e88e5; color: #fff; border-radius: 12px 12px 4px 12px; }
+  .chat-bubble.bot { background: #f8fbff; color: #1a1a2e; border-radius: 12px 12px 12px 4px; border: 1px solid #e8ecf0; }
+  .chat-avatar-sm { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+  .chat-input-row { display: flex; gap: 8px; margin-top: 10px; }
+  .chat-input { flex: 1; border: 1px solid #e0e7ef; border-radius: 20px; padding: 9px 14px; font-size: 13px; background: #f8fbff; color: #1a1a2e; outline: none; font-family: inherit; }
+  .send-btn { background: #1e88e5; color: #fff; border: none; border-radius: 20px; padding: 9px 16px; font-size: 12px; cursor: pointer; font-weight: 600; }
+
+  /* QUIZ */
+  .quiz-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f0f4f8; font-size: 13px; }
+  .quiz-item:last-child { border-bottom: none; }
+  .quiz-name { font-weight: 600; color: #1a1a2e; }
+  .quiz-meta { font-size: 11px; color: #888; margin-top: 2px; }
+
+  /* INSIGHTS */
+  .insight-item { display: flex; align-items: center; gap: 8px; padding: 7px 0; font-size: 13px; border-bottom: 1px solid #f0f4f8; }
+  .insight-item:last-child { border-bottom: none; }
+  .insight-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  /* BUTTONS */
+  .btn-sm { padding: 6px 14px; border-radius: 7px; font-size: 12px; cursor: pointer; border: none; font-weight: 600; }
+  .btn-blue { background: #1e88e5; color: #fff; }
+  .btn-outline { background: transparent; border: 1px solid #c8d8ea; color: #555; }
+
+  /* FORM */
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-label { font-size: 12px; color: #666; font-weight: 500; }
+  .form-input { border: 1px solid #d0dcea; border-radius: 8px; padding: 8px 10px; font-size: 13px; color: #1a1a2e; background: #f8fbff; outline: none; font-family: inherit; }
+
+  /* TABS */
+  .section-tabs { display: flex; gap: 4px; border-bottom: 1px solid #e8ecf0; margin-bottom: 14px; }
+  .tab { padding: 7px 14px; font-size: 13px; cursor: pointer; color: #888; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tab.active { color: #1e88e5; border-bottom-color: #1e88e5; font-weight: 600; }
+
+  /* PAGE VISIBILITY */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .scrollable { max-height: 200px; overflow-y: auto; }
+  .perf-ring { text-align: center; padding: 12px 0; }
+  .ring-num { font-size: 36px; font-weight: 700; color: #1e88e5; }
+  .ring-label { font-size: 12px; color: #888; }
+  /* MODAL */
+  .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:1000; align-items:center; justify-content:center; }
+  .modal-overlay.open { display:flex; }
+  .modal-box { background:#fff; border-radius:16px; padding:24px; width:460px; max-width:95vw; max-height:90vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,0.25); }
+  .modal-title { font-size:16px; font-weight:700; color:#1a1a2e; margin-bottom:18px; display:flex; justify-content:space-between; align-items:center; }
+  .modal-close { background:none; border:none; font-size:20px; cursor:pointer; color:#888; }
+  /* TOAST */
+  #toast-wrap { position:fixed; bottom:24px; right:24px; z-index:2000; display:flex; flex-direction:column; gap:8px; }
+  .toast { padding:12px 18px; border-radius:10px; font-size:13px; font-weight:600; color:#fff; box-shadow:0 4px 16px rgba(0,0,0,0.2); transform:translateX(120%); transition:transform 0.3s; }
+  .toast.show { transform:translateX(0); }
+  .toast.success { background:#43a047; }
+  .toast.error { background:#e53935; }
+  .toast.info { background:#1e88e5; }
+  /* ATT BUTTONS */
+  .att-btn { padding:3px 9px; border:none; border-radius:5px; cursor:pointer; font-size:11px; font-weight:700; opacity:0.35; transition:opacity 0.15s; }
+  .att-btn.active { opacity:1; }
+  .att-p { background:#e8f5e9; color:#2e7d32; }
+  .att-a { background:#ffebee; color:#c62828; }
+  .att-l { background:#fff8e1; color:#e65100; }
+  /* PROF SELECTOR */
+  .prof-card { display:flex; align-items:center; gap:10px; padding:10px; border:1.5px solid #e8ecf0; border-radius:10px; cursor:pointer; margin-bottom:8px; }
+  .prof-card:hover, .prof-card.selected { border-color:#1e88e5; background:#f0f7ff; }
+  /* USER TABLE */
+  .user-row { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #f0f4f8; font-size:13px; }
+  .user-row:last-child { border-bottom:none; }
+  .role-badge { font-size:10px; padding:2px 8px; border-radius:10px; font-weight:700; }
+  .role-student { background:#e3f2fd; color:#1565c0; }
+  .role-professor { background:#e8f5e9; color:#2e7d32; }
+  .role-admin { background:#f3e5f5; color:#7b1fa2; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-box">
+        <div class="logo-icon">AI</div>
+        <div>
+          <div class="logo-text">BIST College</div>
+          <span class="logo-sub">Smart Learning Platform</span>
+        </div>
+      </div>
+    </div>
+    <div class="college-info">
+      <div class="college-avatar" id="sidebar-avatar">--</div>
+      <div class="college-name" id="sidebar-name">Loading...</div>
+      <div class="college-id" id="sidebar-role">---</div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Main</div>
+      <div class="nav-item active" onclick="showPage('dashboard',this)"><span class="nav-icon">🏠</span> Dashboard</div>
+      <div class="nav-item" onclick="showPage('live',this)"><span class="nav-icon">📹</span> Live Classes <span class="nav-badge">3</span></div>
+      <div class="nav-item" onclick="showPage('attendance',this)"><span class="nav-icon">✅</span> Attendance</div>
+      <div class="nav-item" onclick="showPage('tests',this)"><span class="nav-icon">📝</span> Tests / Quizzes</div>
+      <div class="nav-item" onclick="showPage('homework',this)"><span class="nav-icon">📚</span> Homework</div>
+      <div class="nav-item" onclick="showPage('fees',this)"><span class="nav-icon">💳</span> Fee Management</div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Communication</div>
+      <div class="nav-item" onclick="showPage('chat',this)"><span class="nav-icon">💬</span> Chat with Professor</div>
+      <div class="nav-item" onclick="showPage('announcements',this)"><span class="nav-icon">📢</span> Announcements <span class="nav-badge">2</span></div>
+      <div class="nav-item" onclick="showPage('notes',this)"><span class="nav-icon">📄</span> Notes / PDFs</div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">AI Features</div>
+      <div class="nav-item" onclick="showPage('ai-assistant',this)"><span class="nav-icon">🤖</span> AI Study Assistant <span class="nav-badge ai-badge-nav">AI</span></div>
+      <div class="nav-item" onclick="showPage('ai-quiz',this)"><span class="nav-icon">⚡</span> AI Quiz Generator <span class="nav-badge ai-badge-nav">AI</span></div>
+      <div class="nav-item" onclick="showPage('ai-analytics',this)"><span class="nav-icon">📊</span> AI Analytics <span class="nav-badge ai-badge-nav">AI</span></div>
+      <div class="nav-item" onclick="showPage('ai-doubt',this)"><span class="nav-icon">❓</span> AI Doubt Solver <span class="nav-badge ai-badge-nav">AI</span></div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Admin</div>
+      <div class="nav-item" onclick="showPage('users',this)"><span class="nav-icon">👥</span> User Management</div>
+      <div class="nav-item"><span class="nav-icon">❓</span> Help</div>
+      <div class="nav-item"><span class="nav-icon">📞</span> Contact Us</div>
+      <div class="nav-item" onclick="doLogout()" style="color:#ff6b6b;"><span class="nav-icon">🚪</span> Log Out</div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title" id="topbar-title">Dashboard</div>
+      <div class="date-pill" id="date-pill">Loading...</div>
+      <button class="ai-btn" onclick="showPage('ai-assistant', document.querySelector('[onclick*=ai-assistant]'))">✨ AI Assistant</button>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD PAGE -->
+      <div class="page active" id="page-dashboard">
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-icon blue">👩‍🏫</div><div><div class="stat-num" id="stat-professors">--</div><div class="stat-label">Professors</div></div></div>
+          <div class="stat-card"><div class="stat-icon green">🎓</div><div><div class="stat-num" id="stat-students">--</div><div class="stat-label">Students</div></div></div>
+          <div class="stat-card"><div class="stat-icon amber">🏫</div><div><div class="stat-num" id="stat-tests">--</div><div class="stat-label">Total Tests</div></div></div>
+          <div class="stat-card"><div class="stat-icon purple">📊</div><div><div class="stat-num" id="stat-attendance">--%</div><div class="stat-label">Avg Attendance</div></div></div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-icon blue">📖</div><div><div class="stat-num">120</div><div class="stat-label">Classes Taken</div></div></div>
+          <div class="stat-card"><div class="stat-icon green">⏰</div><div><div class="stat-num">60</div><div class="stat-label">Teaching Hours</div></div></div>
+          <div class="stat-card"><div class="stat-icon amber">🧠</div><div><div class="stat-num">1000</div><div class="stat-label">Learning Hours</div></div></div>
+          <div class="stat-card"><div class="stat-icon purple">📅</div><div><div class="stat-num">44</div><div class="stat-label">Scheduled Today</div></div></div>
+        </div>
+
+        <div style="margin-bottom:10px;font-size:13px;font-weight:600;color:#555;">AI Features — Quick Access</div>
+        <div class="ai-feature-grid">
+          <div class="ai-card" onclick="showPage('ai-assistant',null)"><div class="ai-pill">AI</div><div class="ai-card-icon">🤖</div><div class="ai-card-label">Study Assistant</div><div class="ai-card-sub">Ask anything</div></div>
+          <div class="ai-card" onclick="showPage('ai-quiz',null)"><div class="ai-pill">AI</div><div class="ai-card-icon">⚡</div><div class="ai-card-label">Quiz Generator</div><div class="ai-card-sub">Auto create tests</div></div>
+          <div class="ai-card" onclick="showPage('ai-analytics',null)"><div class="ai-pill">AI</div><div class="ai-card-icon">📊</div><div class="ai-card-label">Performance AI</div><div class="ai-card-sub">Smart insights</div></div>
+          <div class="ai-card" onclick="showPage('ai-doubt',null)"><div class="ai-pill">AI</div><div class="ai-card-icon">❓</div><div class="ai-card-label">Doubt Solver</div><div class="ai-card-sub">Instant answers</div></div>
+          <div class="ai-card"><div class="ai-pill">AI</div><div class="ai-card-icon">👁</div><div class="ai-card-label">Face Attendance</div><div class="ai-card-sub">Auto recognize</div></div>
+          <div class="ai-card"><div class="ai-pill">AI</div><div class="ai-card-icon">🎯</div><div class="ai-card-label">Learning Path</div><div class="ai-card-sub">Personalized</div></div>
+          <div class="ai-card"><div class="ai-pill">AI</div><div class="ai-card-icon">🎙</div><div class="ai-card-label">Voice Summary</div><div class="ai-card-sub">Notes from audio</div></div>
+          <div class="ai-card"><div class="ai-pill">AI</div><div class="ai-card-icon">🔔</div><div class="ai-card-label">Smart Alerts</div><div class="ai-card-sub">Auto notifications</div></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Today's Schedule</div><div class="card-action">View all →</div></div>
+            <div class="schedule-item"><div class="time-pill ongoing">9:00–10:00</div><div class="schedule-info"><div class="schedule-name">Mathematics — B.Tech CS 3rd Yr</div><div class="schedule-teacher">Prof. Sunita Jain</div></div><span class="status-live">● Live</span></div>
+            <div class="schedule-item"><div class="time-pill">10:30–11:30</div><div class="schedule-info"><div class="schedule-name">Physics — B.Tech IT 2nd Yr</div><div class="schedule-teacher">Prof. Kabir Sheikh</div></div><span class="status-up">Upcoming</span></div>
+            <div class="schedule-item"><div class="time-pill">12:00–1:00</div><div class="schedule-info"><div class="schedule-name">English — B.Tech ECE 1st Yr</div><div class="schedule-teacher">Prof. Jasmeet Kaur</div></div><span class="status-up">Upcoming</span></div>
+            <div class="schedule-item"><div class="time-pill ongoing">2:00–3:00</div><div class="schedule-info"><div class="schedule-name">Chemistry — M.Tech CS 1st Yr</div><div class="schedule-teacher">Prof. Ramesh Verma</div></div><span class="status-live">● Live</span></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Attendance Overview</div><div class="card-action">Download →</div></div>
+            <div class="bar-group"><div class="bar-label"><span>B.Tech CS 3rd Yr</span><span style="color:#1e88e5;font-weight:600;">90%</span></div><div class="bar-track"><div class="bar-fill bar-blue" style="width:90%"></div></div></div>
+            <div class="bar-group"><div class="bar-label"><span>B.Tech IT 2nd Yr</span><span style="color:#43a047;font-weight:600;">85%</span></div><div class="bar-track"><div class="bar-fill bar-green" style="width:85%"></div></div></div>
+            <div class="bar-group"><div class="bar-label"><span>B.Tech ECE 1st Yr</span><span style="color:#fb8c00;font-weight:600;">70%</span></div><div class="bar-track"><div class="bar-fill bar-amber" style="width:70%"></div></div></div>
+            <div class="bar-group"><div class="bar-label"><span>M.Tech CS 1st Yr</span><span style="color:#1e88e5;font-weight:600;">95%</span></div><div class="bar-track"><div class="bar-fill bar-blue" style="width:95%"></div></div></div>
+            <div class="bar-group"><div class="bar-label"><span>MBA 1st Yr</span><span style="color:#e53935;font-weight:600;">62%</span></div><div class="bar-track"><div class="bar-fill bar-red" style="width:62%"></div></div></div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Announcements</div><div class="card-action">Create</div></div>
+            <div class="ann-item"><div class="ann-title">📅 Exam Time Table Released</div><div class="ann-body">Annual exams begin 20 May. Download from portal.</div></div>
+            <div class="ann-item" style="border-left-color:#43a047;margin-top:8px;"><div class="ann-title">🎉 Holiday — Eid al-Fitr</div><div class="ann-body">College closed 21 April. Resumes 22 April.</div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Fee Collection</div><div class="card-action">View all</div></div>
+            <div class="fee-row"><div><div>April 2026</div><div style="font-size:11px;color:#888;">320 students</div></div><div class="fee-paid">₹3,84,000</div></div>
+            <div class="fee-row"><div><div>Pending</div><div style="font-size:11px;color:#888;">48 students</div></div><div class="fee-due">₹57,600</div></div>
+            <div class="fee-row"><div>Transport Fee</div><div class="fee-pending">₹12,000</div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">AI Smart Insights</div><span class="ai-pill">AI</span></div>
+            <div class="insight-item"><div class="insight-dot" style="background:#1e88e5;"></div><span>MBA 1st Yr attendance dropped 15% this week</span></div>
+            <div class="insight-item"><div class="insight-dot" style="background:#43a047;"></div><span>Sunita Jain has highest class completion</span></div>
+            <div class="insight-item"><div class="insight-dot" style="background:#fb8c00;"></div><span>3 students need personalized support</span></div>
+            <div class="insight-item"><div class="insight-dot" style="background:#e53935;"></div><span>Fee reminder pending for 48 parents</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIVE CLASSES PAGE -->
+      <div class="page" id="page-live">
+        <div class="full-card">
+          <div class="card-header"><div class="card-title" style="font-size:16px;">Live Classes</div><button class="btn-sm btn-blue">+ Create Class</button></div>
+          <div class="stats-row" style="margin-bottom:16px;">
+            <div class="stat-card"><div class="stat-icon blue">📹</div><div><div class="stat-num">3</div><div class="stat-label">Ongoing Now</div></div></div>
+            <div class="stat-card"><div class="stat-icon green">📅</div><div><div class="stat-num">14</div><div class="stat-label">Today Total</div></div></div>
+            <div class="stat-card"><div class="stat-icon amber">✅</div><div><div class="stat-num">8</div><div class="stat-label">Completed</div></div></div>
+            <div class="stat-card"><div class="stat-icon purple">👥</div><div><div class="stat-num">420</div><div class="stat-label">Students Online</div></div></div>
+          </div>
+          <div class="schedule-item" style="padding:12px 0;"><div class="time-pill ongoing">Live Now</div><div class="schedule-info"><div class="schedule-name">Mathematics — B.Tech CS 3rd Yr</div><div class="schedule-teacher">Prof. Sunita Jain · 45 students joined</div></div><button class="btn-sm btn-blue">Join</button></div>
+          <div class="schedule-item" style="padding:12px 0;"><div class="time-pill ongoing">Live Now</div><div class="schedule-info"><div class="schedule-name">Chemistry — M.Tech CS 1st Yr</div><div class="schedule-teacher">Prof. Ramesh Verma · 38 students joined</div></div><button class="btn-sm btn-blue">Join</button></div>
+          <div class="schedule-item" style="padding:12px 0;"><div class="time-pill ongoing">Live Now</div><div class="schedule-info"><div class="schedule-name">History — MCA 1st Yr</div><div class="schedule-teacher">Prof. Arun Tiwari · 32 students joined</div></div><button class="btn-sm btn-blue">Join</button></div>
+          <div class="schedule-item" style="padding:12px 0;"><div class="time-pill">10:30 AM</div><div class="schedule-info"><div class="schedule-name">Physics — B.Tech IT 2nd Yr</div><div class="schedule-teacher">Prof. Kabir Sheikh</div></div><button class="btn-sm btn-outline">Scheduled</button></div>
+        </div>
+      </div>
+
+      <!-- ATTENDANCE PAGE -->
+      <div class="page" id="page-attendance">
+        <div class="grid-2">
+          <div class="full-card" style="margin-bottom:0;">
+            <div class="card-header">
+              <div class="card-title" style="font-size:15px; display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                Today's Attendance — 
+                <select id="att-college-select" class="form-input" style="display:inline;width:auto;padding:4px 8px;font-size:12px;" onchange="loadStudentsForAttendance()">
+                  <option value="BIST College">BIST College</option>
+                  <option value="TIT College">TIT College</option>
+                  <option value="LNCT College">LNCT College</option>
+                </select>
+                <select id="att-branch-select" class="form-input" style="display:inline;width:auto;padding:4px 8px;font-size:12px;" onchange="loadStudentsForAttendance()">
+                  <option value="CS">CS</option>
+                  <option value="IT">IT</option>
+                  <option value="ECE">ECE</option>
+                  <option value="ME">ME</option>
+                  <option value="CE">CE</option>
+                  <option value="MBA">MBA</option>
+                  <option value="MCA">MCA</option>
+                </select>
+                <select id="att-year-select" class="form-input" style="display:inline;width:auto;padding:4px 8px;font-size:12px;" onchange="loadStudentsForAttendance()">
+                  <option value="1st Yr (Sem 1)">1st Yr (Sem 1)</option>
+                  <option value="1st Yr (Sem 2)">1st Yr (Sem 2)</option>
+                  <option value="2nd Yr (Sem 3)">2nd Yr (Sem 3)</option>
+                  <option value="2nd Yr (Sem 4)">2nd Yr (Sem 4)</option>
+                  <option value="3rd Yr (Sem 5)">3rd Yr (Sem 5)</option>
+                  <option value="3rd Yr (Sem 6)">3rd Yr (Sem 6)</option>
+                  <option value="4th Yr (Sem 7)">4th Yr (Sem 7)</option>
+                  <option value="4th Yr (Sem 8)">4th Yr (Sem 8)</option>
+                </select>
+              </div>
+              <span class="ai-pill">AI Face Scan</span>
+            </div>
+            <div class="section-tabs">
+              <div class="tab active">All Students</div>
+              <div class="tab">Present</div>
+              <div class="tab">Absent</div>
+            </div>
+            <div id="att-student-list" class="scrollable"></div>
+            <div style="margin-top:12px;display:flex;gap:8px;">
+              <button class="btn-sm btn-blue" style="flex:1;" onclick="saveAttendance()">Save Attendance</button>
+              <button class="btn-sm btn-outline" onclick="markAllPresent()">Mark All Present</button>
+            </div>
+          </div>
+          <div class="full-card" style="margin-bottom:0;">
+            <div class="card-header"><div class="card-title">Attendance Report</div><div class="card-action">Download PDF</div></div>
+            <div class="bar-group" style="margin-top:8px;"><div class="bar-label"><span>B.Tech CS 3rd Yr</span><span style="color:#1e88e5;font-weight:600;">90%</span></div><div class="bar-track"><div class="bar-fill bar-blue" style="width:90%"></div></div></div>
+            <div class="bar-group"><div class="bar-label"><span>B.Tech IT 2nd Yr</span><span style="color:#43a047;font-weight:600;">85%</span></div><div class="bar-track"><div class="bar-fill bar-green" style="width:85%"></div></div></div>
+            <div class="bar-group"><div class="bar-label"><span>B.Tech ECE 1st Yr</span><span style="color:#fb8c00;font-weight:600;">70%</span></div><div class="bar-track"><div class="bar-fill bar-amber" style="width:70%"></div></div></div>
+            <div class="bar-group"><div class="bar-label"><span>M.Tech CS 1st Yr</span><span style="color:#1e88e5;font-weight:600;">95%</span></div><div class="bar-track"><div class="bar-fill bar-blue" style="width:95%"></div></div></div>
+            <div class="bar-group"><div class="bar-label"><span>MBA 1st Yr</span><span style="color:#e53935;font-weight:600;">62%</span></div><div class="bar-track"><div class="bar-fill bar-red" style="width:62%"></div></div></div>
+            <div style="margin-top:16px;padding:12px;background:#f0f7ff;border-radius:8px;border-left:3px solid #1e88e5;">
+              <div style="font-size:12px;font-weight:600;">AI Insight</div>
+              <div style="font-size:12px;color:#555;margin-top:3px;">MBA 1st Yr attendance is critically low. AI recommends sending parent notifications and a counselor check-in.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TESTS PAGE -->
+      <div class="page" id="page-tests">
+        <div class="full-card">
+          <div class="card-header"><div class="card-title" style="font-size:15px;">Tests & Quizzes</div><button class="btn-sm btn-blue" onclick="openModal('modal-test')">+ Create Test</button></div>
+          <div class="section-tabs">
+            <div class="tab active">All Tests</div>
+            <div class="tab">Upcoming</div>
+            <div class="tab">Ongoing</div>
+            <div class="tab">Completed</div>
+          </div>
+          <div class="quiz-item"><div><div class="quiz-name">Mathematics Chapter 5 Quiz</div><div class="quiz-meta">B.Tech CS 3rd Yr · 30 questions · 45 min · Due: 18 Apr</div></div><button class="btn-sm btn-blue">Start</button></div>
+          <div class="quiz-item"><div><div class="quiz-name">Physics Unit Test</div><div class="quiz-meta">B.Tech IT 2nd Yr · 25 questions · 60 min · Due: 20 Apr</div></div><button class="btn-sm btn-outline">Draft</button></div>
+          <div class="quiz-item"><div><div class="quiz-name">English Grammar Test</div><div class="quiz-meta">B.Tech ECE 1st Yr · 40 questions · 90 min · Completed</div></div><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:13px;color:#43a047;font-weight:600;">Graded ✓</span><button class="btn-sm btn-outline">Results</button></div></div>
+          <div class="quiz-item"><div><div class="quiz-name">Chemistry Mock Exam</div><div class="quiz-meta">M.Tech CS 1st Yr · 50 questions · 2 hrs · Due: 25 Apr</div></div><button class="btn-sm btn-outline">Schedule</button></div>
+        </div>
+      </div>
+
+      <!-- HOMEWORK PAGE -->
+      <div class="page" id="page-homework">
+        <div class="full-card">
+          <div class="card-header"><div class="card-title" style="font-size:15px;">Homework & Assignments</div><button class="btn-sm btn-blue" onclick="openModal('modal-homework')">+ Upload Homework</button></div>
+          <div class="quiz-item"><div><div class="quiz-name">Mathematics — Exercise 5.3</div><div class="quiz-meta">B.Tech CS 3rd Yr · Due: 17 Apr · 38/45 submitted</div></div><div style="color:#43a047;font-size:12px;font-weight:600;">84% submitted</div></div>
+          <div class="quiz-item"><div><div class="quiz-name">English Essay — "My Dream"</div><div class="quiz-meta">B.Tech ECE 1st Yr · Due: 16 Apr · 22/38 submitted</div></div><div style="color:#fb8c00;font-size:12px;font-weight:600;">58% submitted</div></div>
+          <div class="quiz-item"><div><div class="quiz-name">Physics Lab Report</div><div class="quiz-meta">B.Tech IT 2nd Yr · Due: 15 Apr · 40/40 submitted</div></div><div style="color:#43a047;font-size:12px;font-weight:600;">100% ✓</div></div>
+          <div class="quiz-item"><div><div class="quiz-name">Chemistry Equations Practice</div><div class="quiz-meta">M.Tech CS 1st Yr · Due: 19 Apr · Not started</div></div><div style="color:#1e88e5;font-size:12px;">Pending</div></div>
+        </div>
+      </div>
+
+      <!-- FEE PAGE -->
+      <div class="page" id="page-fees">
+        <div class="stats-row" style="margin-bottom:16px;">
+          <div class="stat-card"><div class="stat-icon green">✅</div><div><div class="stat-num">₹3.84L</div><div class="stat-label">Collected April</div></div></div>
+          <div class="stat-card"><div class="stat-icon amber">⏳</div><div><div class="stat-num">₹57.6K</div><div class="stat-label">Pending</div></div></div>
+          <div class="stat-card"><div class="stat-icon blue">📊</div><div><div class="stat-num">87%</div><div class="stat-label">Collection Rate</div></div></div>
+          <div class="stat-card"><div class="stat-icon purple">👨‍👩‍👧</div><div><div class="stat-num">48</div><div class="stat-label">Pending Students</div></div></div>
+        </div>
+        <div class="full-card" id="fees-card">
+          <div class="card-header"><div class="card-title">Fee Records</div><button class="btn-sm btn-blue" onclick="sendFeeReminders()">Send Reminders</button></div>
+          <div class="fee-row" style="font-size:12px;font-weight:600;color:#888;padding-bottom:6px;">
+            <span>Student Name</span><span>Class</span><span>Amount</span><span>Status</span>
+          </div>
+          <div class="fee-row"><span>Arjun Kapoor</span><span>10A</span><span class="fee-paid">₹12,000</span><span style="background:#e8f5e9;color:#2e7d32;font-size:12px;padding:3px 10px;border-radius:5px;font-weight:600;">Paid</span></div>
+          <div class="fee-row"><span>Ravi Mishra</span><span>10A</span><span class="fee-due">₹12,000</span><span style="background:#ffebee;color:#c62828;font-size:12px;padding:3px 10px;border-radius:5px;font-weight:600;">Due</span></div>
+          <div class="fee-row"><span>Sneha Gupta</span><span>11B</span><span class="fee-paid">₹14,500</span><span style="background:#e8f5e9;color:#2e7d32;font-size:12px;padding:3px 10px;border-radius:5px;font-weight:600;">Paid</span></div>
+          <div class="fee-row"><span>Vikram Tiwari</span><span>9A</span><span class="fee-pending">₹6,000</span><span style="background:#fff8e1;color:#e65100;font-size:12px;padding:3px 10px;border-radius:5px;font-weight:600;">Partial</span></div>
+        </div>
+      </div>
+
+      <!-- CHAT PAGE -->
+      <div class="page" id="page-chat">
+        <div class="full-card" style="max-width:800px;">
+          <div class="card-header"><div class="card-title" style="font-size:15px;">Chat with Professor</div><div id="chat-prof-status" style="font-size:12px;color:#888;">Select a professor below</div></div>
+          <div id="prof-selector" style="margin-bottom:12px;"></div>
+          <div class="chat-box" id="chat-messages" style="min-height:180px;"></div>
+          <div class="chat-input-row" style="margin-top:10px;">
+            <input class="chat-input" placeholder="Type your message..." id="chat-inp" onkeydown="if(event.key==='Enter')sendChatMsg()"/>
+            <button class="send-btn" onclick="sendChatMsg()">Send</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ANNOUNCEMENTS PAGE -->
+      <div class="page" id="page-announcements">
+        <div class="full-card">
+          <div class="card-header"><div class="card-title" style="font-size:15px;">Announcements</div><button class="btn-sm btn-blue" id="btn-create-ann" onclick="document.getElementById('ann-form-container').style.display='block'">+ Create</button></div>
+          <div id="ann-form-container" style="margin-bottom:20px; display:none; background:#f8fbff; padding:16px; border-radius:10px; border:1px solid #e0e7ef;">
+            <div class="form-row">
+              <div class="form-group"><div class="form-label">Title *</div><input class="form-input" id="ann-title-inp" placeholder="Announcement title" /></div>
+              <div class="form-group"><div class="form-label">Target</div><select class="form-input" id="ann-target-inp"><option value="All">All</option><option value="Professors">Professors</option><option value="Students">Students</option><option value="Parents">Parents</option></select></div>
+            </div>
+            <div class="form-group" style="margin-bottom:10px;"><div class="form-label">Message *</div><textarea class="form-input" id="ann-body-inp" rows="3" placeholder="Type your announcement here..."></textarea></div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn-sm btn-blue" onclick="postAnnouncement()">📢 Post Announcement</button>
+              <button class="btn-sm btn-outline" onclick="document.getElementById('ann-form-container').style.display='none'">Cancel</button>
+            </div>
+          </div>
+          <div id="ann-list-container"></div>
+        </div>
+      </div>
+
+      <!-- NOTES PAGE -->
+      <div class="page" id="page-notes">
+        <div class="full-card">
+          <div class="card-header"><div class="card-title" style="font-size:15px;">Notes & PDFs</div><button class="btn-sm btn-blue" onclick="openModal('modal-note')">+ Upload</button></div>
+          <div class="quiz-item"><div>📄 <strong>Mathematics Integration Notes</strong><div class="quiz-meta">B.Tech CS 3rd Yr · PDF · 2.3 MB · Uploaded 14 Apr</div></div><button class="btn-sm btn-outline">Download</button></div>
+          <div class="quiz-item"><div>📄 <strong>Physics Electromagnetic Waves</strong><div class="quiz-meta">B.Tech IT 2nd Yr · PDF · 1.8 MB · Uploaded 13 Apr</div></div><button class="btn-sm btn-outline">Download</button></div>
+          <div class="quiz-item"><div>📄 <strong>Chemistry Periodic Table Guide</strong><div class="quiz-meta">M.Tech CS 1st Yr · PDF · 3.1 MB · Uploaded 12 Apr</div></div><button class="btn-sm btn-outline">Download</button></div>
+          <div class="quiz-item"><div>📄 <strong>English Grammar Handbook</strong><div class="quiz-meta">B.Tech ECE 1st Yr · PDF · 900 KB · Uploaded 10 Apr</div></div><button class="btn-sm btn-outline">Download</button></div>
+        </div>
+      </div>
+
+      <!-- AI STUDY ASSISTANT PAGE -->
+      <div class="page" id="page-ai-assistant">
+        <div class="full-card" style="max-width:680px;">
+          <div class="card-header">
+            <div><div class="card-title" style="font-size:15px;">🤖 AI Study Assistant</div><div style="font-size:12px;color:#888;">Powered by Claude AI · Ask anything about your syllabus</div></div>
+            <span class="ai-pill">AI</span>
+          </div>
+          <div class="chat-box" id="ai-chat-box">
+            <div class="chat-msg"><div class="chat-avatar-sm" style="background:#e3f2fd;color:#1565c0;font-size:11px;">AI</div><div class="chat-bubble bot">Hi! I'm your AI Study Assistant. Ask me anything — formulas, concepts, homework help, or explanations!</div></div>
+          </div>
+          <div id="ai-loading" style="display:none;font-size:13px;color:#888;padding:6px 0;">✨ AI is thinking...</div>
+          <div class="chat-input-row">
+            <input class="chat-input" placeholder="Ask a question, e.g. Explain Newton's laws..." id="ai-inp" onkeydown="if(event.key==='Enter')sendAI()" />
+            <button class="send-btn" onclick="sendAI()">Ask ✨</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI QUIZ GENERATOR PAGE -->
+      <div class="page" id="page-ai-quiz">
+        <div class="full-card">
+          <div class="card-header">
+            <div><div class="card-title" style="font-size:15px;">⚡ AI Quiz Generator</div><div style="font-size:12px;color:#888;">Auto-generate MCQ quizzes from any topic using AI</div></div>
+            <span class="ai-pill">AI</span>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><div class="form-label">Subject</div><select class="form-input" id="quiz-subject"><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>English</option><option>History</option><option>Biology</option></select></div>
+            <div class="form-group"><div class="form-label">Topic</div><input class="form-input" id="quiz-topic" placeholder="e.g. Quadratic Equations, Newton's Laws..." /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><div class="form-label">Number of Questions</div><select class="form-input" id="quiz-num"><option>5</option><option>10</option><option>15</option><option>20</option></select></div>
+            <div class="form-group"><div class="form-label">Difficulty Level</div><select class="form-input" id="quiz-diff"><option>Easy</option><option>Medium</option><option>Hard</option><option>Mixed</option></select></div>
+          </div>
+          <button class="btn-sm btn-blue" onclick="generateQuiz()">✨ Generate Quiz with AI</button>
+          <div id="quiz-loading" style="display:none;font-size:13px;color:#888;padding:10px 0;">⚡ AI is generating your quiz...</div>
+          <div id="quiz-output" style="margin-top:16px;"></div>
+        </div>
+      </div>
+
+      <!-- AI ANALYTICS PAGE -->
+      <div class="page" id="page-ai-analytics">
+        <div class="grid-2">
+          <div class="full-card" style="margin-bottom:0;">
+            <div class="card-header"><div class="card-title" style="font-size:15px;">📊 AI Performance Analytics</div><span class="ai-pill">AI</span></div>
+            <div class="perf-ring"><div class="ring-num">78%</div><div class="ring-label">Overall Class Performance</div></div>
+            <div class="bar-group" style="margin-top:12px;"><div class="bar-label"><span>Mathematics</span><span style="color:#1e88e5;font-weight:600;">82%</span></div><div class="bar-track"><div class="bar-fill bar-blue" style="width:82%"></div></div></div>
+            <div class="bar-group"><div class="bar-label"><span>Physics</span><span style="color:#43a047;font-weight:600;">75%</span></div><div class="bar-track"><div class="bar-fill bar-green" style="width:75%"></div></div></div>
+            <div class="bar-group"><div class="bar-label"><span>Chemistry</span><span style="color:#fb8c00;font-weight:600;">69%</span></div><div class="bar-track"><div class="bar-fill bar-amber" style="width:69%"></div></div></div>
+            <div class="bar-group"><div class="bar-label"><span>English</span><span style="color:#1e88e5;font-weight:600;">88%</span></div><div class="bar-track"><div class="bar-fill bar-blue" style="width:88%"></div></div></div>
+            <div class="bar-group"><div class="bar-label"><span>History</span><span style="color:#43a047;font-weight:600;">76%</span></div><div class="bar-track"><div class="bar-fill bar-green" style="width:76%"></div></div></div>
+          </div>
+          <div class="full-card" style="margin-bottom:0;">
+            <div class="card-header"><div class="card-title" style="font-size:15px;">AI Personalized Insights</div><span class="ai-pill">AI</span></div>
+            <div class="insight-item"><div class="insight-dot" style="background:#1e88e5;"></div><span><strong>Top Performer:</strong> Sneha Gupta — 95% avg score</span></div>
+            <div class="insight-item"><div class="insight-dot" style="background:#e53935;"></div><span><strong>Needs Help:</strong> Ravi Mishra — struggling in Physics</span></div>
+            <div class="insight-item"><div class="insight-dot" style="background:#43a047;"></div><span><strong>Most Improved:</strong> Aman Rao — +18% this month</span></div>
+            <div class="insight-item"><div class="insight-dot" style="background:#fb8c00;"></div><span><strong>Weak Topic:</strong> Thermodynamics — avg 52%</span></div>
+            <div class="insight-item"><div class="insight-dot" style="background:#9c27b0;"></div><span><strong>Learning Path:</strong> 3 students on custom AI plan</span></div>
+            <div style="margin-top:14px;padding:12px;background:#f0f7ff;border-radius:8px;border-left:3px solid #1e88e5;font-size:12px;color:#555;">AI recommends scheduling a remedial class for Thermodynamics before the upcoming unit test.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI DOUBT SOLVER PAGE -->
+      <div class="page" id="page-ai-doubt">
+        <div class="full-card" style="max-width:680px;">
+          <div class="card-header">
+            <div><div class="card-title" style="font-size:15px;">❓ AI Doubt Solver</div><div style="font-size:12px;color:#888;">Instant AI-powered step-by-step explanations</div></div>
+            <span class="ai-pill">AI</span>
+          </div>
+          <div class="chat-box" id="doubt-chat-box">
+            <div class="chat-msg"><div class="chat-avatar-sm" style="background:#e3f2fd;color:#1565c0;font-size:11px;">AI</div><div class="chat-bubble bot">Hello! Share your doubt and I'll explain it step by step with examples. You can also type a math problem and I'll solve it!</div></div>
+          </div>
+          <div id="doubt-loading" style="display:none;font-size:13px;color:#888;padding:6px 0;">❓ Solving your doubt...</div>
+          <div class="chat-input-row">
+            <input class="chat-input" placeholder="Type your doubt, e.g. How does photosynthesis work?" id="doubt-inp" onkeydown="if(event.key==='Enter')sendDoubt()" />
+            <button class="send-btn" onclick="sendDoubt()">Solve ✨</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- USERS PAGE -->
+      <div class="page" id="page-users">
+        <div class="full-card">
+          <div class="card-header"><div class="card-title" style="font-size:15px;">👥 User Management</div><button class="btn-sm btn-blue" onclick="openModal('modal-add-user')">+ Add User</button></div>
+          <div class="section-tabs">
+            <div class="tab active" onclick="filterUsers('all',this)">All</div>
+            <div class="tab" onclick="filterUsers('student',this)">Students</div>
+            <div class="tab" onclick="filterUsers('professor',this)">Professors</div>
+          </div>
+          <div id="user-list"><div style="text-align:center;padding:20px;color:#888;">Loading...</div></div>
+        </div>
+      </div>
+
+    </div><!-- end .content -->
+  </div><!-- end .main -->
+</div><!-- end .app -->
+
+<!-- TOAST -->
+<div id="toast-wrap"></div>
+
+<!-- MODAL OVERLAY -->
+<div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+
+  <!-- Add User Modal -->
+  <div class="modal-box" id="modal-add-user" style="display:none">
+    <div class="modal-title">Add New User <button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">Full Name *</div><input class="form-input" id="mu-name" placeholder="Arjun Kapoor"/></div>
+      <div class="form-group"><div class="form-label">Role *</div><select class="form-input" id="mu-role"><option value="student">Student</option><option value="professor">Professor</option></select></div>
+    </div>
+    <div class="form-group"><div class="form-label">Email *</div><input class="form-input" id="mu-email" placeholder="user@eduai.com"/></div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">Class / Subject</div><input class="form-input" id="mu-class" placeholder="B.Tech CS 3rd Yr"/></div>
+      <div class="form-group"><div class="form-label">Roll No / Phone</div><input class="form-input" id="mu-roll" placeholder="CS301"/></div>
+    </div>
+    <div class="form-group"><div class="form-label">Password *</div><input type="password" class="form-input" id="mu-pass" placeholder="Min 6 chars"/></div>
+    <button class="btn-sm btn-blue" style="width:100%;margin-top:8px;padding:10px;" onclick="addUser()">✅ Add User</button>
+  </div>
+
+  <!-- Add Homework Modal -->
+  <div class="modal-box" id="modal-homework" style="display:none">
+    <div class="modal-title">Upload Homework <button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="form-group"><div class="form-label">Title *</div><input class="form-input" id="hw-title" placeholder="Mathematics — Exercise 5.4"/></div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">Class *</div><select class="form-input" id="hw-class"><option>B.Tech CS 3rd Yr</option><option>B.Tech IT 2nd Yr</option><option>B.Tech ECE 1st Yr</option><option>M.Tech CS 1st Yr</option><option>MBA 1st Yr</option></select></div>
+      <div class="form-group"><div class="form-label">Subject *</div><select class="form-input" id="hw-subject"><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>English</option><option>History</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">Due Date</div><input type="date" class="form-input" id="hw-due"/></div>
+      <div class="form-group"><div class="form-label">Total Students</div><input type="number" class="form-input" id="hw-total" placeholder="40"/></div>
+    </div>
+    <button class="btn-sm btn-blue" style="width:100%;margin-top:8px;padding:10px;" onclick="submitHomework()">✅ Upload</button>
+  </div>
+
+  <!-- Create Test Modal -->
+  <div class="modal-box" id="modal-test" style="display:none">
+    <div class="modal-title">Create Test <button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="form-group"><div class="form-label">Test Title *</div><input class="form-input" id="t-title" placeholder="Mathematics Chapter 6 Quiz"/></div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">Class *</div><select class="form-input" id="t-class"><option>B.Tech CS 3rd Yr</option><option>B.Tech IT 2nd Yr</option><option>B.Tech ECE 1st Yr</option><option>M.Tech CS 1st Yr</option><option>MBA 1st Yr</option></select></div>
+      <div class="form-group"><div class="form-label">Subject *</div><select class="form-input" id="t-subject"><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>English</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">No. of Questions</div><input type="number" class="form-input" id="t-qnum" value="20"/></div>
+      <div class="form-group"><div class="form-label">Duration (min)</div><input type="number" class="form-input" id="t-dur" value="60"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">Due Date</div><input type="date" class="form-input" id="t-due"/></div>
+      <div class="form-group"><div class="form-label">Status</div><select class="form-input" id="t-status"><option value="upcoming">Upcoming</option><option value="draft">Draft</option><option value="ongoing">Ongoing</option></select></div>
+    </div>
+    <button class="btn-sm btn-blue" style="width:100%;margin-top:8px;padding:10px;" onclick="submitTest()">✅ Create Test</button>
+  </div>
+
+  <!-- Upload Note Modal -->
+  <div class="modal-box" id="modal-note" style="display:none">
+    <div class="modal-title">Upload Note / PDF <button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="form-group"><div class="form-label">Title *</div><input class="form-input" id="n-title" placeholder="Mathematics Integration Notes"/></div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">Class *</div><select class="form-input" id="n-class"><option>B.Tech CS 3rd Yr</option><option>B.Tech IT 2nd Yr</option><option>B.Tech ECE 1st Yr</option><option>M.Tech CS 1st Yr</option><option>MBA 1st Yr</option></select></div>
+      <div class="form-group"><div class="form-label">Subject *</div><select class="form-input" id="n-subject"><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>English</option></select></div>
+    </div>
+    <div class="form-group"><div class="form-label">Select File *</div><input type="file" class="form-input" id="n-file" style="padding: 6px;" required/></div>
+    <button class="btn-sm btn-blue" style="width:100%;margin-top:8px;padding:10px;" onclick="submitNote()">✅ Upload</button>
+  </div>
+
+</div>
+
+<script>
+const API = 'http://localhost:5000/api';
+let authToken = localStorage.getItem('eduai_token');
+let currentUser = JSON.parse(localStorage.getItem('eduai_user') || 'null');
+
+// ─── Auth Guard ───
+if (!authToken || !currentUser) {
+  window.location.href = '/login';
+}
+
+// ─── Setup User Info ───
+function setupUserInfo() {
+  if (!currentUser) return;
+  document.getElementById('sidebar-avatar').textContent = currentUser.avatar || currentUser.name?.slice(0,2).toUpperCase();
+  document.getElementById('sidebar-name').textContent = currentUser.name;
+  document.getElementById('sidebar-role').textContent = currentUser.role?.charAt(0).toUpperCase() + currentUser.role?.slice(1) + (currentUser.class_name ? ' · ' + currentUser.class_name : '');
+}
+
+// ─── Live Date ───
+function setupDate() {
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const now = new Date();
+  document.getElementById('date-pill').textContent = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+}
+
+// ─── Fetch Helper ───
+async function apiFetch(endpoint, options = {}) {
+  const res = await fetch(API + endpoint, {
+    ...options,
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + authToken, ...options.headers }
+  });
+  if (res.status === 401) { doLogout(); return null; }
+  return res.json();
+}
+
+// ─── Logout ───
+function doLogout() {
+  localStorage.removeItem('eduai_token');
+  localStorage.removeItem('eduai_user');
+  window.location.href = '/login';
+}
+
+// ─── Load Dashboard Stats ───
+async function loadDashboardStats() {
+  const data = await apiFetch('/dashboard/stats');
+  if (!data) return;
+  document.getElementById('stat-professors').textContent = data.professors;
+  document.getElementById('stat-students').textContent = data.students;
+  document.getElementById('stat-tests').textContent = data.tests;
+  document.getElementById('stat-attendance').textContent = (data.avg_attendance || 76) + '%';
+}
+
+// ─── Load Announcements ───
+async function loadAnnouncements() {
+  const data = await apiFetch('/announcements');
+  if (!data) return;
+  
+  // Hide create button for students
+  if (currentUser.role === 'student') {
+    const btnCreate = document.getElementById('btn-create-ann');
+    if (btnCreate) btnCreate.style.display = 'none';
+    const formContainer = document.getElementById('ann-form-container');
+    if (formContainer) formContainer.style.display = 'none';
+  }
+
+  const container = document.getElementById('ann-list-container');
+  if (!container) return;
+  container.innerHTML = '';
+  if (!data.announcements.length) {
+    container.innerHTML = '<div style="text-align:center;padding:24px;color:#888;font-size:13px;">No announcements yet.</div>';
+    return;
+  }
+  
+  const colors = ['#1e88e5', '#43a047', '#fb8c00', '#e53935'];
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  const yesterday = new Date(today);
+  yesterday.setDate(yesterday.getDate() - 1);
+
+  data.announcements.forEach((ann, i) => {
+    const el = document.createElement('div');
+    el.className = 'ann-item';
+    el.style.borderLeftColor = colors[i % colors.length];
+    el.style.cursor = 'pointer';
+    el.dataset.id = ann.id;
+    
+    const annDate = new Date(ann.created_at);
+    annDate.setHours(0,0,0,0);
+    let dateStr = '';
+    if (annDate.getTime() === today.getTime()) dateStr = 'Today';
+    else if (annDate.getTime() === yesterday.getTime()) dateStr = 'Yesterday';
+    else dateStr = new Date(ann.created_at).toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'});
+
+    const delBtn = currentUser.role !== 'student' ? `<span style="color:#e53935;cursor:pointer;" onclick="event.stopPropagation(); deleteAnn(${ann.id}, this)">✕ Delete</span>` : '';
+
+    el.innerHTML = `
+      <div class="ann-title" style="font-weight:600;">${ann.title}</div>
+      <div class="ann-body" style="display:none; margin-top:8px; line-height:1.4;">${ann.body}</div>
+      <div style="font-size:11px;color:#888;margin-top:6px;display:flex;justify-content:space-between;">
+        <span>${dateStr} · Target: ${ann.target}</span>
+        ${delBtn}
+      </div>
+    `;
+    
+    el.onclick = () => {
+      const body = el.querySelector('.ann-body');
+      body.style.display = body.style.display === 'none' ? 'block' : 'none';
+    };
+    
+    container.appendChild(el);
+  });
+}
+
+async function deleteAnn(id, el) {
+  await apiFetch('/announcements/' + id, { method: 'DELETE' });
+  el.closest('.ann-item').remove();
+}
+
+async function postAnnouncement() {
+  const title = document.getElementById('ann-title-inp').value.trim();
+  const target = document.getElementById('ann-target-inp').value;
+  const body = document.getElementById('ann-body-inp').value.trim();
+  if (!title || !body) return showToast('Title and message required!', 'error');
+  const data = await apiFetch('/announcements', { method: 'POST', body: JSON.stringify({ title, body, target }) });
+  if (data?.id) {
+    showToast('Announcement posted! 📢');
+    document.getElementById('ann-title-inp').value = '';
+    document.getElementById('ann-body-inp').value = '';
+    document.getElementById('ann-form-container').style.display = 'none';
+    loadAnnouncements();
+  } else {
+    showToast(data?.error || 'Failed to post', 'error');
+  }
+}
+
+// ─── Load Homework ───
+async function loadHomework() {
+  const data = await apiFetch('/homework');
+  if (!data) return;
+  const container = document.querySelector('#page-homework .full-card');
+  const existing = container.querySelectorAll('.quiz-item');
+  existing.forEach(e => e.remove());
+  data.homework.forEach(hw => {
+    const pct = hw.total > 0 ? Math.round(hw.submitted / hw.total * 100) : 0;
+    const color = pct >= 80 ? '#43a047' : pct >= 50 ? '#fb8c00' : '#e53935';
+    const el = document.createElement('div');
+    el.className = 'quiz-item';
+    el.innerHTML = `<div><div class="quiz-name">${hw.title}</div><div class="quiz-meta">${hw.class_name} · Due: ${hw.due_date ? new Date(hw.due_date).toLocaleDateString('en-IN') : 'N/A'} · ${hw.submitted}/${hw.total} submitted</div></div><div style="color:${color};font-size:12px;font-weight:600;">${pct}%${pct===100?' ✓':''}</div>`;
+    container.appendChild(el);
+  });
+}
+
+// ─── Load Tests ───
+async function loadTests() {
+  const data = await apiFetch('/tests');
+  if (!data) return;
+  const container = document.querySelector('#page-tests .full-card');
+  const existing = container.querySelectorAll('.quiz-item');
+  existing.forEach(e => e.remove());
+  const statusColors = { upcoming: '#1565c0', ongoing: '#43a047', completed: '#43a047', draft: '#888' };
+  const statusBg = { upcoming: '#e3f2fd', ongoing: '#e8f5e9', completed: '#e8f5e9', draft: '#f5f5f5' };
+  data.tests.forEach(t => {
+    const el = document.createElement('div');
+    el.className = 'quiz-item';
+    el.innerHTML = `<div><div class="quiz-name">${t.title}</div><div class="quiz-meta">${t.class_name} · ${t.num_questions} questions · ${t.duration} min · Due: ${t.due_date ? new Date(t.due_date).toLocaleDateString('en-IN') : 'N/A'}</div></div><span style="background:${statusBg[t.status]||'#e3f2fd'};color:${statusColors[t.status]||'#1565c0'};font-size:12px;padding:4px 12px;border-radius:6px;font-weight:600;">${t.status.charAt(0).toUpperCase()+t.status.slice(1)}</span>`;
+    container.appendChild(el);
+  });
+}
+
+// ─── Load Notes ───
+async function loadNotes() {
+  const data = await apiFetch('/notes');
+  if (!data) return;
+  const container = document.querySelector('#page-notes .full-card');
+  const existing = container.querySelectorAll('.quiz-item');
+  existing.forEach(e => e.remove());
+  data.notes.forEach(n => {
+    const el = document.createElement('div');
+    el.className = 'quiz-item';
+    el.innerHTML = `<div>📄 <strong>${n.title}</strong><div class="quiz-meta">${n.class_name} · ${n.file_type} · ${n.file_size} · Uploaded ${new Date(n.created_at).toLocaleDateString('en-IN')}</div></div><button class="btn-sm btn-outline">Download</button>`;
+    container.appendChild(el);
+  });
+}
+
+// ─── Load Fees ───
+async function loadFees() {
+  const data = await apiFetch('/fees');
+  if (!data) return;
+  const tbody = document.querySelector('#page-fees .full-card');
+  const existing = tbody.querySelectorAll('.fee-row:not(:first-child)');
+  existing.forEach(e => e.remove());
+  const statusClass = { paid: 'fee-paid', due: 'fee-due', partial: 'fee-pending' };
+  const statusStyle = { paid: 'background:#e8f5e9;color:#2e7d32', due: 'background:#ffebee;color:#c62828', partial: 'background:#fff8e1;color:#e65100' };
+  data.fees.forEach(f => {
+    const el = document.createElement('div');
+    el.className = 'fee-row';
+    el.innerHTML = `<span>${f.name}</span><span>${f.class_name || '-'}</span><span class="${statusClass[f.status]}">₹${Number(f.amount).toLocaleString('en-IN')}</span><span style="${statusStyle[f.status]};font-size:12px;padding:3px 10px;border-radius:5px;font-weight:600;">${f.status.charAt(0).toUpperCase()+f.status.slice(1)}</span>`;
+    tbody.appendChild(el);
+  });
+  // Update stat cards
+  const statNums = document.querySelectorAll('#page-fees .stat-num');
+  if (statNums[0]) statNums[0].textContent = '₹' + (Number(data.total_collected)/100000).toFixed(2) + 'L';
+  if (statNums[1]) statNums[1].textContent = '₹' + (Number(data.total_pending)/1000).toFixed(1) + 'K';
+}
+
+// ─── Load Attendance Summary (Report) ───
+async function loadAttendanceSummary() {
+  const data = await apiFetch('/attendance/summary');
+  if (!data) return;
+  const container = document.querySelector('#page-attendance .full-card:last-child');
+  if (!container) return;
+  const existing = container.querySelectorAll('.bar-group');
+  existing.forEach(e => e.remove());
+  const colors = ['bar-blue', 'bar-green', 'bar-amber', 'bar-red', 'bar-blue'];
+  const textColors = ['#1e88e5', '#43a047', '#fb8c00', '#e53935', '#1e88e5'];
+  data.forEach((row, i) => {
+    const el = document.createElement('div');
+    el.className = 'bar-group';
+    el.innerHTML = `<div class="bar-label"><span>${row.class_name}</span><span style="color:${textColors[i%5]};font-weight:600;">${row.percentage}%</span></div><div class="bar-track"><div class="bar-fill ${colors[i%5]}" style="width:${row.percentage}%"></div></div>`;
+    container.appendChild(el);
+  });
+}
+
+setupUserInfo();
+setupDate();
+loadDashboardStats();
+loadAnnouncements();
+loadFees();
+loadHomework();
+loadTests();
+// loadNotes called on page switch
+
+const titles = {
+  dashboard: 'Dashboard', live: 'Live Classes', attendance: 'Attendance',
+  tests: 'Tests & Quizzes', homework: 'Homework', fees: 'Fee Management',
+  chat: 'Chat with Professor', announcements: 'Announcements', notes: 'Notes / PDFs',
+  'ai-assistant': 'AI Study Assistant', 'ai-quiz': 'AI Quiz Generator',
+  'ai-analytics': 'AI Performance Analytics', 'ai-doubt': 'AI Doubt Solver'
+};
+
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const pg = document.getElementById('page-' + id);
+  if (pg) pg.classList.add('active');
+  document.getElementById('topbar-title').textContent = titles[id] || id;
+  if (el) el.classList.add('active');
+}
+
+function sendChat() {
+  const inp = document.getElementById('chat-inp');
+  if (!inp.value.trim()) return;
+  const box = document.querySelector('#page-chat .chat-box');
+  const div = document.createElement('div');
+  div.className = 'chat-msg ai-msg';
+  div.innerHTML = '<div class="chat-avatar-sm" style="background:#1e88e5;color:#fff;">Y</div><div class="chat-bubble user">' + inp.value + '</div>';
+  box.appendChild(div);
+  inp.value = '';
+  box.scrollTop = box.scrollHeight;
+}
+
+async function callAI(system, userMsg) {
+  const res = await fetch('http://localhost:5000/api/ai', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      system: system,
+      userMsg: userMsg
+    })
+  });
+  const data = await res.json();
+  return data.content && data.content[0] ? data.content[0].text : 'Sorry, I could not respond right now.';
+}
+
+function appendMessage(boxId, role, text) {
+  const box = document.getElementById(boxId);
+  const div = document.createElement('div');
+  if (role === 'user') {
+    div.className = 'chat-msg ai-msg';
+    div.innerHTML = '<div class="chat-avatar-sm" style="background:#1e88e5;color:#fff;">Y</div><div class="chat-bubble user">' + text + '</div>';
+  } else {
+    div.className = 'chat-msg';
+    div.innerHTML = '<div class="chat-avatar-sm" style="background:#e3f2fd;color:#1565c0;font-size:11px;">AI</div><div class="chat-bubble bot">' + text.replace(/\n/g,'<br>') + '</div>';
+  }
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+async function sendAI() {
+  const inp = document.getElementById('ai-inp');
+  const q = inp.value.trim();
+  if (!q) return;
+  appendMessage('ai-chat-box', 'user', q);
+  inp.value = '';
+  document.getElementById('ai-loading').style.display = 'block';
+  try {
+    const text = await callAI('You are an AI study assistant for college students in India. Answer questions clearly and concisely, suitable for college-level understanding. Keep answers under 180 words.', q);
+    appendMessage('ai-chat-box', 'bot', text);
+  } catch(e) {
+    appendMessage('ai-chat-box', 'bot', 'Sorry, I could not connect right now. Please try again.');
+  }
+  document.getElementById('ai-loading').style.display = 'none';
+}
+
+async function sendDoubt() {
+  const inp = document.getElementById('doubt-inp');
+  const q = inp.value.trim();
+  if (!q) return;
+  appendMessage('doubt-chat-box', 'user', q);
+  inp.value = '';
+  document.getElementById('doubt-loading').style.display = 'block';
+  try {
+    const text = await callAI('You are an AI doubt solver for college students. Solve doubts step by step, with simple explanations and examples. Keep responses under 200 words.', q);
+    appendMessage('doubt-chat-box', 'bot', text);
+  } catch(e) {
+    appendMessage('doubt-chat-box', 'bot', 'Sorry, could not connect. Please try again.');
+  }
+  document.getElementById('doubt-loading').style.display = 'none';
+}
+
+async function generateQuiz() {
+  const subject = document.getElementById('quiz-subject').value;
+  const topic = document.getElementById('quiz-topic').value || subject + ' basics';
+  const num = document.getElementById('quiz-num').value;
+  const diff = document.getElementById('quiz-diff').value;
+  const out = document.getElementById('quiz-output');
+  const loader = document.getElementById('quiz-loading');
+  out.innerHTML = '';
+  loader.style.display = 'block';
+  try {
+    const text = await callAI(
+      'You are an AI quiz generator for college students. Generate exactly the number of MCQ questions asked. Return ONLY a JSON array, no markdown, no preamble, no backticks. Format: [{"q":"question text","options":["A. option","B. option","C. option","D. option"],"ans":"A"}]',
+      'Generate ' + num + ' ' + diff + ' level MCQ questions on the topic "' + topic + '" for subject ' + subject + '. Return only JSON array.'
+    );
+    let cleaned = text.replace(/```json|```/g, '').trim();
+    const questions = JSON.parse(cleaned);
+    let html = '<div style="font-size:14px;font-weight:600;margin-bottom:12px;color:#1a1a2e;">Generated Quiz: ' + topic + ' (' + diff + ') — ' + questions.length + ' Questions</div>';
+    questions.forEach((q, i) => {
+      html += '<div style="padding:12px;margin-bottom:10px;background:#f8fbff;border-radius:8px;border:1px solid #e8ecf0;">';
+      html += '<div style="font-size:13px;font-weight:600;margin-bottom:8px;color:#1a1a2e;">' + (i+1) + '. ' + q.q + '</div>';
+      q.options.forEach(opt => {
+        html += '<div style="font-size:13px;padding:4px 0;color:#555;">' + opt + '</div>';
+      });
+      html += '<div style="font-size:12px;color:#43a047;font-weight:600;margin-top:8px;border-top:1px solid #e8ecf0;padding-top:6px;">✓ Answer: ' + q.ans + '</div>';
+      html += '</div>';
+    });
+    out.innerHTML = html;
+  } catch(e) {
+    out.innerHTML = '<div style="font-size:13px;color:#e53935;padding:10px;">Could not generate quiz. Please check your topic and try again.</div>';
+  }
+  loader.style.display = 'none';
+}
+
+// ══════════════════════════════════════════
+// MODAL SYSTEM
+// ══════════════════════════════════════════
+function openModal(id) {
+  document.getElementById('modal-overlay').classList.add('open');
+  document.querySelectorAll('.modal-box').forEach(m => m.style.display = 'none');
+  document.getElementById(id).style.display = 'block';
+}
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+// ══════════════════════════════════════════
+// TOAST SYSTEM
+// ══════════════════════════════════════════
+function showToast(msg, type = 'success') {
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  document.getElementById('toast-wrap').appendChild(t);
+  setTimeout(() => t.classList.add('show'), 10);
+  setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 350); }, 3000);
+}
+
+// ══════════════════════════════════════════
+// USER MANAGEMENT
+// ══════════════════════════════════════════
+let allUsers = [];
+
+async function loadUsers(role) {
+  const url = role && role !== 'all' ? `/users?role=${role}` : '/users';
+  const data = await apiFetch(url);
+  if (!data) return;
+  allUsers = data.users;
+  renderUsers(allUsers);
+}
+
+function renderUsers(users) {
+  const box = document.getElementById('user-list');
+  if (!users.length) { box.innerHTML = '<div style="text-align:center;padding:20px;color:#888;">No users found.</div>'; return; }
+  const roleC = { student: 'role-student', professor: 'role-professor', admin: 'role-admin' };
+  box.innerHTML = users.map(u => `
+    <div class="user-row">
+      <div class="avatar-circle" style="width:34px;height:34px;">${u.avatar || u.name.slice(0,2)}</div>
+      <div style="flex:1">
+        <div style="font-weight:600;">${u.name}</div>
+        <div style="font-size:11px;color:#888;">${u.email} ${u.class_name ? '· '+u.class_name : ''} ${u.subject ? '· '+u.subject : ''}</div>
+      </div>
+      <span class="role-badge ${roleC[u.role]||'role-student'}">${u.role}</span>
+      <button class="btn-sm btn-outline" style="margin-left:8px;" onclick="deleteUser(${u.id}, this)">🗑</button>
+    </div>`).join('');
+}
+
+function filterUsers(role, el) {
+  document.querySelectorAll('#page-users .tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  loadUsers(role);
+}
+
+async function addUser() {
+  const name = document.getElementById('mu-name').value.trim();
+  const email = document.getElementById('mu-email').value.trim();
+  const password = document.getElementById('mu-pass').value;
+  const role = document.getElementById('mu-role').value;
+  const class_name = document.getElementById('mu-class').value.trim();
+  const roll_no = document.getElementById('mu-roll').value.trim();
+  if (!name || !email || !password) return showToast('Name, email, password required!', 'error');
+  const data = await apiFetch('/users', { method: 'POST', body: JSON.stringify({ name, email, password, role, class_name, roll_no }) });
+  if (data?.id) { showToast('User added!'); closeModal(); loadUsers(); }
+  else showToast(data?.error || 'Failed to add user', 'error');
+}
+
+async function deleteUser(id, btn) {
+  if (!confirm('Delete this user?')) return;
+  const data = await apiFetch('/users/' + id, { method: 'DELETE' });
+  if (data?.message) { showToast('User deleted'); loadUsers(); }
+  else showToast('Delete failed', 'error');
+}
+
+// ══════════════════════════════════════════
+// ATTENDANCE — INTERACTIVE
+// ══════════════════════════════════════════
+let attState = {}; // { studentId: 'present'|'absent'|'late' }
+let attStudents = [];
+
+async function loadStudentsForAttendance() {
+  const col = document.getElementById('att-college-select')?.value || 'BIST College';
+  const brn = document.getElementById('att-branch-select')?.value || 'CS';
+  const yr = document.getElementById('att-year-select')?.value || '1st Yr (Sem 1)';
+  const cls = `${col} - ${brn} - ${yr}`;
+  
+  const data = await apiFetch('/users?role=student&class_name=' + encodeURIComponent(cls));
+  if (!data) return;
+  attStudents = data.users;
+  attState = {};
+  attStudents.forEach(s => attState[s.id] = 'present');
+  renderAttList(cls);
+}
+
+function renderAttList(cls) {
+  const box = document.getElementById('att-student-list');
+  if (!attStudents.length) { box.innerHTML = '<div style="padding:16px;color:#888;text-align:center;">No students in this class</div>'; return; }
+  box.innerHTML = attStudents.map(s => {
+    const st = attState[s.id] || 'present';
+    return `<div class="attendance-row">
+      <div class="avatar-circle">${s.avatar||s.name.slice(0,2)}</div>
+      <div class="att-name">${s.name}<div style="font-size:10px;color:#aaa;">${s.roll_no||''}</div></div>
+      <div style="display:flex;gap:4px;margin-left:auto;">
+        <button class="att-btn att-p ${st==='present'?'active':''}" onclick="setAtt(${s.id},'present',this)">P</button>
+        <button class="att-btn att-a ${st==='absent'?'active':''}" onclick="setAtt(${s.id},'absent',this)">A</button>
+        <button class="att-btn att-l ${st==='late'?'active':''}" onclick="setAtt(${s.id},'late',this)">L</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function setAtt(studentId, status, btn) {
+  attState[studentId] = status;
+  const row = btn.closest('.attendance-row');
+  row.querySelectorAll('.att-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  
+  // Get class from new dropdowns
+  const col = document.getElementById('att-college-select')?.value || 'BIST College';
+  const brn = document.getElementById('att-branch-select')?.value || 'CS';
+  const yr  = document.getElementById('att-year-select')?.value || '1st Yr (Sem 1)';
+  const cls = `${col} - ${brn} - ${yr}`;
+  const today = new Date().toISOString().split('T')[0];
+  const records = [{ student_id: studentId, class_name: cls, date: today, status }];
+  const data = await apiFetch('/attendance', { method: 'POST', body: JSON.stringify({ records }) });
+  if (data?.message) showToast(`Saved: ${status.toUpperCase()}`, 'success');
+  else showToast('Save failed', 'error');
+}
+
+async function markAllPresent() {
+  attStudents.forEach(s => attState[s.id] = 'present');
+  renderAttList();
+  
+  const col = document.getElementById('att-college-select')?.value || 'BIST College';
+  const brn = document.getElementById('att-branch-select')?.value || 'CS';
+  const yr  = document.getElementById('att-year-select')?.value || '1st Yr (Sem 1)';
+  const cls = `${col} - ${brn} - ${yr}`;
+  const today = new Date().toISOString().split('T')[0];
+  const records = attStudents.map(s => ({ student_id: s.id, class_name: cls, date: today, status: 'present' }));
+  const data = await apiFetch('/attendance', { method: 'POST', body: JSON.stringify({ records }) });
+  if (data?.message) showToast('All marked Present & Saved!', 'info');
+}
+
+async function saveAttendance() {
+  if (!attStudents.length) return showToast('Load students first!', 'error');
+  const col = document.getElementById('att-college-select')?.value || 'BIST College';
+  const brn = document.getElementById('att-branch-select')?.value || 'CS';
+  const yr  = document.getElementById('att-year-select')?.value || '1st Yr (Sem 1)';
+  const cls = `${col} - ${brn} - ${yr}`;
+  const today = new Date().toISOString().split('T')[0];
+  const records = attStudents.map(s => ({ student_id: s.id, class_name: cls, date: today, status: attState[s.id] || 'present' }));
+  const data = await apiFetch('/attendance', { method: 'POST', body: JSON.stringify({ records }) });
+  if (data?.message) { showToast('Attendance saved! ✅'); loadAttendanceSummary(); }
+  else showToast(data?.error || 'Failed', 'error');
+}
+
+// ══════════════════════════════════════════
+// HOMEWORK CRUD
+// ══════════════════════════════════════════
+async function submitHomework() {
+  const title = document.getElementById('hw-title').value.trim();
+  const class_name = document.getElementById('hw-class').value;
+  const subject = document.getElementById('hw-subject').value;
+  const due_date = document.getElementById('hw-due').value;
+  const total = document.getElementById('hw-total').value || 0;
+  if (!title) return showToast('Title is required!', 'error');
+  const data = await apiFetch('/homework', { method: 'POST', body: JSON.stringify({ title, class_name, subject, due_date, total }) });
+  if (data?.id) { showToast('Homework uploaded! ✅'); closeModal(); loadHomework(); }
+  else showToast(data?.error || 'Failed', 'error');
+}
+
+// ══════════════════════════════════════════
+// TESTS CRUD
+// ══════════════════════════════════════════
+async function submitTest() {
+  const title = document.getElementById('t-title').value.trim();
+  const class_name = document.getElementById('t-class').value;
+  const subject = document.getElementById('t-subject').value;
+  const num_questions = document.getElementById('t-qnum').value || 20;
+  const duration = document.getElementById('t-dur').value || 60;
+  const due_date = document.getElementById('t-due').value;
+  const status = document.getElementById('t-status').value;
+  if (!title) return showToast('Title is required!', 'error');
+  const data = await apiFetch('/tests', { method: 'POST', body: JSON.stringify({ title, class_name, subject, num_questions, duration, due_date, status }) });
+  if (data?.id) { showToast('Test created! ✅'); closeModal(); loadTests(); }
+  else showToast(data?.error || 'Failed', 'error');
+}
+
+// ══════════════════════════════════════════
+// NOTES CRUD
+// ══════════════════════════════════════════
+async function submitNote() {
+  const title = document.getElementById('n-title').value.trim();
+  const class_name = document.getElementById('n-class').value;
+  const subject = document.getElementById('n-subject').value;
+  const fileInput = document.getElementById('n-file');
+  
+  if (!title) return showToast('Title is required!', 'error');
+  if (!fileInput.files.length) return showToast('Please select a file!', 'error');
+
+  const formData = new FormData();
+  formData.append('title', title);
+  formData.append('class_name', class_name);
+  formData.append('subject', subject);
+  formData.append('file', fileInput.files[0]);
+
+  try {
+    const res = await fetch(API + '/notes', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + authToken },
+      body: formData
+    });
+    const data = await res.json();
+    if (res.ok) {
+      showToast('Note uploaded! ✅');
+      closeModal();
+      document.getElementById('n-file').value = '';
+      document.getElementById('n-title').value = '';
+      loadNotes();
+    } else {
+      showToast(data.error || 'Failed', 'error');
+    }
+  } catch(e) {
+    showToast('Upload error', 'error');
+  }
+}
+
+async function loadNotes() {
+  const data = await apiFetch('/notes');
+  if (!data) return;
+  const box = document.querySelector('#page-notes .full-card');
+  if (!box) return;
+  
+  let html = '<div class="card-header"><div class="card-title" style="font-size:15px;">Notes & PDFs</div><button class="btn-sm btn-blue" onclick="openModal(\'modal-note\')">+ Upload</button></div>';
+  
+  if (data.notes.length === 0) {
+    html += '<div style="text-align:center;padding:30px;color:#888;font-size:13px;">No notes uploaded yet.</div>';
+  } else {
+    data.notes.forEach(n => {
+      const dateStr = new Date(n.created_at).toLocaleDateString('en-IN', { day:'numeric', month:'short' });
+      const dlLink = n.file_url ? `<a href="${n.file_url}" target="_blank" download class="btn-sm btn-outline" style="text-decoration:none;">Download</a>` : '<button class="btn-sm btn-outline" disabled>Unavailable</button>';
+      
+      html += `<div class="quiz-item">
+        <div>📄 <strong>${n.title}</strong>
+        <div class="quiz-meta">${n.class_name} · ${n.subject} · ${n.file_type} · ${n.file_size} · Uploaded ${dateStr} by ${n.teacher_name || 'Teacher'}</div></div>
+        ${dlLink}
+      </div>`;
+    });
+  }
+  box.innerHTML = html;
+}
+
+// ══════════════════════════════════════════
+// FEES
+// ══════════════════════════════════════════
+function sendFeeReminders() {
+  showToast('Fee reminders sent to all pending students! 📩', 'info');
+}
+async function loadFees() {
+  const data = await apiFetch('/fees');
+  if (!data) return;
+  const tbody = document.getElementById('fees-card') || document.querySelector('#page-fees .full-card');
+  if (!tbody) return;
+  const existing = tbody.querySelectorAll('.fee-row:not(:first-child)');
+  existing.forEach(e => e.remove());
+  const statusClass = { paid: 'fee-paid', due: 'fee-due', partial: 'fee-pending' };
+  const statusStyle = { paid: 'background:#e8f5e9;color:#2e7d32', due: 'background:#ffebee;color:#c62828', partial: 'background:#fff8e1;color:#e65100' };
+  data.fees.forEach(f => {
+    const el = document.createElement('div');
+    el.className = 'fee-row';
+    el.innerHTML = `<span>${f.name}</span><span>${f.class_name||'-'}</span>
+      <span class="${statusClass[f.status]}">₹${Number(f.amount).toLocaleString('en-IN')}</span>
+      <select onchange="updateFeeStatus(${f.id},this.value)" style="font-size:11px;padding:3px 6px;border-radius:5px;border:1px solid #e0e7ef;background:${statusStyle[f.status]?.split(';')[0]?.split(':')[1]||'#fff'};font-weight:600;cursor:pointer;">
+        <option value="paid" ${f.status==='paid'?'selected':''}>Paid</option>
+        <option value="due" ${f.status==='due'?'selected':''}>Due</option>
+        <option value="partial" ${f.status==='partial'?'selected':''}>Partial</option>
+      </select>`;
+    tbody.appendChild(el);
+  });
+  const statNums = document.querySelectorAll('#page-fees .stat-num');
+  if (statNums[0]) statNums[0].textContent = '₹' + (Number(data.total_collected)/100000).toFixed(2) + 'L';
+  if (statNums[1]) statNums[1].textContent = '₹' + (Number(data.total_pending)/1000).toFixed(1) + 'K';
+}
+
+async function updateFeeStatus(id, status) {
+  const data = await apiFetch('/fees/' + id, { method: 'PUT', body: JSON.stringify({ status }) });
+  if (data?.message) { showToast('Fee status updated!'); loadFees(); }
+  else showToast('Update failed', 'error');
+}
+
+// ══════════════════════════════════════════
+// CHAT WITH PROFESSOR (Real API)
+// ══════════════════════════════════════════
+let selectedProfId = null;
+let chatInterval = null;
+
+async function loadProfessors() {
+  const profs = await apiFetch('/professors');
+  if (!profs) return;
+  const box = document.getElementById('prof-selector');
+  if (!box) return;
+  box.innerHTML = profs.map(p => `
+    <div class="prof-card" id="prof-${p.id}" onclick="selectProf(${p.id},'${p.name}','${p.avatar||p.name.slice(0,2)}')">
+      <div class="avatar-circle" style="background:#e3f2fd;color:#1565c0;">${p.avatar||p.name.slice(0,2)}</div>
+      <div><div style="font-weight:600;font-size:13px;">${p.name}</div><div style="font-size:11px;color:#888;">${p.subject}</div></div>
+      <div style="margin-left:auto;width:8px;height:8px;border-radius:50%;background:#43a047;"></div>
+    </div>`).join('');
+}
+
+async function selectProf(id, name, avatar) {
+  selectedProfId = id;
+  document.querySelectorAll('.prof-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('prof-' + id)?.classList.add('selected');
+  document.getElementById('chat-prof-status').textContent = `● ${name} (Online)`;
+  document.getElementById('chat-prof-status').style.color = '#43a047';
+  await loadChatMessages();
+  if (chatInterval) clearInterval(chatInterval);
+  chatInterval = setInterval(loadChatMessages, 5000);
+}
+
+async function loadChatMessages() {
+  if (!selectedProfId) return;
+  const data = await apiFetch('/messages/' + selectedProfId);
+  if (!data) return;
+  const box = document.getElementById('chat-messages');
+  box.innerHTML = data.messages.length ? data.messages.map(m => {
+    const isMe = m.sender_id === currentUser.id;
+    return `<div class="chat-msg ${isMe ? 'ai-msg' : ''}">
+      <div class="chat-avatar-sm" style="background:${isMe ? '#1e88e5' : '#e3f2fd'};color:${isMe ? '#fff' : '#1565c0'};">${m.sender_avatar || m.sender_name?.slice(0,2)}</div>
+      <div class="chat-bubble ${isMe ? 'user' : 'bot'}">${m.message}<div style="font-size:10px;opacity:0.6;margin-top:4px;">${new Date(m.created_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</div></div>
+    </div>`;
+  }).join('') : '<div style="text-align:center;padding:30px;color:#888;font-size:13px;">No messages yet. Start the conversation!</div>';
+  box.scrollTop = box.scrollHeight;
+}
+
+async function sendChatMsg() {
+  if (!selectedProfId) return showToast('Select a professor first!', 'error');
+  const inp = document.getElementById('chat-inp');
+  const msg = inp.value.trim();
+  if (!msg) return;
+  inp.value = '';
+  const data = await apiFetch('/messages', { method: 'POST', body: JSON.stringify({ receiver_id: selectedProfId, message: msg }) });
+  if (data?.id) loadChatMessages();
+  else showToast('Send failed', 'error');
+}
+
+// ══════════════════════════════════════════
+// PAGE LOAD HOOKS (call extras on page switch)
+// ══════════════════════════════════════════
+const _origShowPage = showPage;
+showPage = function(id, el) {
+  _origShowPage(id, el);
+  if (id === 'users')       loadUsers();
+  if (id === 'attendance')  { loadStudentsForAttendance(); loadAttendanceSummary(); }
+  if (id === 'chat')        loadProfessors();
+  if (id === 'notes')       loadNotes();
+  if (id === 'homework')    loadHomework();
+  if (id === 'tests')       loadTests();
+  if (id === 'announcements') loadAnnouncements();
+  if (id === 'fees')        loadFees();
+};
+
+// Initial load
+loadStudentsForAttendance();
+loadAttendanceSummary();
+
+</script>
+</body>
+</html>

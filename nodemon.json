@@ -1,0 +1,7 @@
+{
+  "watch": ["server.js", "database.js", "init-db.js"],
+  "ext": "js",
+  "ignore": ["node_modules/*", "*.db", "*.db-wal", "*.db-shm"],
+  "delay": 500,
+  "restartable": "rs"
+}
